@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwickygram Premium</title>
+    <style>
+        :root {
+            --primary: #3390ec;
+            --bg: #1c1c1d;
+            --surface: #2c2c2e;
+            --text: #ffffff;
+            --error: #ff3b30;
+            --success: #32d74b;
+            --premium: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            background-color: var(--bg);
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #1c1c1d, #2c2c2e);
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+
+        .menu-btn:hover {
+            background: var(--surface);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #3390ec, #32d74b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            border: 2px solid var(--surface);
+        }
+
+        .status-indicator.offline {
+            background-color: #666;
+        }
+
+        /* Menu */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            display: none;
+        }
+
+        .menu-overlay.active {
+            display: block;
+        }
+
+        .menu-content {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 85%;
+            max-width: 350px;
+            height: 100%;
+            background: var(--bg);
+            padding: 20px;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .menu-overlay.active .menu-content {
+            transform: translateX(0);
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .menu-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+            position: relative;
+            border: 3px solid var(--primary);
+        }
+
+        .verified-badge {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: var(--primary);
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            border: 2px solid var(--bg);
+        }
+
+        .premium-badge {
+            background: linear-gradient(45deg, #ffd700, #ff9500);
+            color: #000;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+
+        .menu-section {
+            margin-bottom: 25px;
+        }
+
+        .menu-section h3 {
+            color: #888;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #3a3a3c;
+            transform: translateX(5px);
+        }
+
+        .menu-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #32d74b);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+        }
+
+        .menu-item.premium .menu-icon {
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+        }
+
+        .menu-item-text {
+            flex: 1;
+        }
+
+        .menu-item-text div:first-child {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .menu-item-text div:last-child {
+            font-size: 12px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .status-add-btn {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Forms */
+        .form-screen {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--primary), #32d74b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: none;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        input, select, textarea {
+            background-color: var(--surface);
+            color: white;
+            outline: none;
+            border: 1px solid transparent;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), #32d74b);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(51, 144, 236, 0.3);
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.premium {
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            color: #000;
+        }
+
+        .avatar-upload {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--surface), #3a3a3c);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            border: 3px solid var(--primary);
+            transition: 0.3s;
+        }
+
+        .avatar-upload:hover {
+            transform: scale(1.05);
+            border-color: #32d74b;
+        }
+
+        .avatar-upload img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .phone-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .phone-group select {
+            width: 30%;
+        }
+
+        .error-msg {
+            color: var(--error);
+            font-size: 12px;
+            text-align: center;
+            min-height: 15px;
+            margin-top: -5px;
+        }
+
+        .success-msg {
+            color: var(--success);
+            font-size: 12px;
+            text-align: center;
+            min-height: 15px;
+            margin-top: -5px;
+        }
+
+        /* Chat List */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--surface);
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin: 15px 20px;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--primary);
+        }
+
+        .search-bar input {
+            margin: 0;
+            background: transparent;
+            border: none;
+            flex: 1;
+        }
+
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .user-item:hover {
+            background: #3a3a3c;
+            transform: translateX(5px);
+        }
+
+        .user-item.unread {
+            border-left: 4px solid var(--primary);
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+            border: 2px solid transparent;
+        }
+
+        .user-item.premium .user-avatar {
+            border-color: #ffd700;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-info div {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .user-info span {
+            color: var(--primary);
+            font-size: 14px;
+            margin-top: 3px;
+            display: block;
+        }
+
+        .last-message {
+            color: #888;
+            font-size: 13px;
+            margin-top: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #888;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+        }
+
+        .unread-count {
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+        }
+
+        /* Chat Room */
+        .chat-header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #1c1c1d, #2c2c2e);
+            border-bottom: 1px solid #333;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.05"><path d="M0,0 L100,100 M100,0 L0,100" stroke="white"/></svg>');
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            position: relative;
+            animation: messageAppear 0.3s ease;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.my {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), #32d74b);
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.other {
+            align-self: flex-start;
+            background: var(--surface);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time-small {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #1c1c1d, #2c2c2e);
+            border-top: 1px solid #333;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            margin: 0;
+            padding: 12px 20px;
+            border-radius: 25px;
+            background: var(--surface);
+        }
+
+        .chat-input-area button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .attachment-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalAppear 0.3s ease;
+        }
+
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .premium-options {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .premium-option {
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .premium-option:hover {
+            border-color: var(--primary);
+        }
+
+        .premium-option.selected {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .premium-option .price {
+            background: linear-gradient(135deg, #ffd700, #ff9500);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        /* Color picker */
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .color-option {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: 0.2s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        /* Emoji picker */
+        .emoji-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .emoji-option {
+            font-size: 24px;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: 0.2s;
+            background: var(--surface);
+        }
+
+        .emoji-option:hover {
+            background: #3a3a3c;
+            transform: scale(1.1);
+        }
+
+        /* Custom badges */
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .badge-option {
+            padding: 15px;
+            background: var(--surface);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .badge-option:hover {
+            border-color: var(--primary);
+        }
+
+        .badge-option.selected {
+            border-color: #ffd700;
+        }
+
+        /* Call UI */
+        .call-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .caller-info {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .caller-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+            border: 5px solid var(--primary);
+        }
+
+        .call-controls {
+            display: flex;
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .call-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            border: none;
+        }
+
+        .call-accept {
+            background: linear-gradient(135deg, #32d74b, #28a745);
+            color: white;
+        }
+
+        .call-decline {
+            background: linear-gradient(135deg, #ff3b30, #d62c2c);
+            color: white;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            z-index: 4000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .admin-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .admin-user-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #32d74b;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            background: var(--surface);
+            border-radius: 18px;
+            align-self: flex-start;
+            max-width: 100px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #888;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                width: 100%;
+            }
+            
+            .chat-input-area {
+                padding: 10px 15px;
+            }
+            
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Main Screen -->
+    <div id="screen-main" class="screen active">
+        <div class="header">
+            <button class="menu-btn" onclick="openMenu()" id="menuBtn">⋮</button>
+            <div class="logo">Qwickygram</div>
+            <div style="width: 40px;"></div>
+        </div>
+        
+        <div class="search-bar">
+            <span style="color: #888; margin-right: 10px;">🔍</span>
+            <input type="text" id="searchInput" placeholder="Поиск по @username..." oninput="searchUsers()">
+        </div>
+        
+        <div class="users-list" id="usersList">
+            <!-- Users will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div id="screen-chat" class="screen">
+        <div class="chat-header">
+            <button class="menu-btn" onclick="showScreen('screen-main')" style="margin-right: 10px;">←</button>
+            <img id="chatHeaderAvatar" class="user-avatar" src="">
+            <div style="flex: 1; margin-left: 10px;">
+                <div id="chatHeaderName" style="font-weight: bold; display: flex; align-items: center; gap: 5px;">
+                    User
+                </div>
+                <div id="chatHeaderStatus" style="font-size: 12px; color: #32d74b;">В сети</div>
+            </div>
+            <button class="menu-btn" onclick="startCall()" title="Аудиозвонок">📞</button>
+        </div>
+        
+        <div id="chatMessages" class="chat-messages">
+            <!-- Messages will be loaded here -->
+        </div>
+
+        <div class="chat-input-area">
+            <div class="attachment-btn" onclick="attachFile()" title="Прикрепить файл">📎</div>
+            <input type="text" id="msgInput" placeholder="Сообщение..." onkeypress="if(event.key === 'Enter') sendMessage()">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenu(event)">
+        <div class="menu-content" onclick="event.stopPropagation()">
+            <div class="menu-header">
+                <div style="position: relative;">
+                    <img id="menuAvatar" class="menu-avatar" src="" alt="Avatar">
+                    <div class="status-add-btn" onclick="openStatusModal()">+</div>
+                    <div id="verifiedBadge" class="verified-badge" style="display: none;">✓</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="display: flex; align-items: center; gap: 5px;">
+                        <span id="menuName">Имя Фамилия</span>
+                        <span id="premiumBadge" class="premium-badge" style="display: none;">PREMIUM</span>
+                    </div>
+                    <div id="menuUsername" style="color: #888; font-size: 14px;">@username</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <h3>Основное</h3>
+                <div class="menu-item" onclick="openProfile()">
+                    <div class="menu-icon">👤</div>
+                    <div class="menu-item-text">
+                        <div>Профиль</div>
+                        <div>Изменить данные профиля</div>
+                    </div>
+                </div>
+                <div class="menu-item premium" onclick="openPremiumModal()">
+                    <div class="menu-icon">👑</div>
+                    <div class="menu-item-text">
+                        <div>Купить Qwick_premium</div>
+                        <div>Откройте все возможности</div>
+                    </div>
+                </div>
+                <div class="menu-item" onclick="openAddAccount()">
+                    <div class="menu-icon">➕</div>
+                    <div class="menu-item-text">
+                        <div>Добавить аккаунт</div>
+                        <div>Создать новый аккаунт</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <h3>Настройки</h3>
+                <div class="menu-item" onclick="openPrivacy()">
+                    <div class="menu-icon">🔒</div>
+                    <div class="menu-item-text">
+                        <div>Конфиденциальность</div>
+                        <div>Настройки приватности</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('profileModal')">×</button>
+            <h2>Редактировать профиль</h2>
+            
+            <div class="avatar-upload" onclick="document.getElementById('profileAvatarInput').click()">
+                <img id="profileAvatarPreview" src="" alt="Avatar">
+            </div>
+            <input type="file" id="profileAvatarInput" accept="image/*" style="display: none;">
+            
+            <input type="text" id="editFirstName" placeholder="Имя">
+            <input type="text" id="editLastName" placeholder="Фамилия">
+            <input type="text" id="editUsername" placeholder="@username" oninput="checkEditUsername()">
+            <div id="editUsernameError" class="error-msg"></div>
+            
+            <div id="premiumFeatures" style="display: none; margin-top: 20px;">
+                <h3 style="text-align: left;">Премиум функции</h3>
+                
+                <label>Цвет профиля:</label>
+                <div class="color-picker">
+                    <div class="color-option" style="background: #3390ec;" onclick="selectColor('#3390ec')"></div>
+                    <div class="color-option" style="background: #32d74b;" onclick="selectColor('#32d74b')"></div>
+                    <div class="color-option" style="background: #ff3b30;" onclick="selectColor('#ff3b30')"></div>
+                    <div class="color-option" style="background: #ff9500;" onclick="selectColor('#ff9500')"></div>
+                    <div class="color-option" style="background: #bf5af2;" onclick="selectColor('#bf5af2')"></div>
+                    <div class="color-option" style="background: #ffd700;" onclick="selectColor('#ffd700')"></div>
+                    <div class="color-option" style="background: #0a84ff;" onclick="selectColor('#0a84ff')"></div>
+                    <div class="color-option" style="background: #30d158;" onclick="selectColor('#30d158')"></div>
+                </div>
+                
+                <label style="margin-top: 20px; display: block;">Смайлик рядом с ником:</label>
+                <div class="emoji-picker">
+                    <div class="emoji-option" onclick="selectEmoji('⭐')">⭐</div>
+                    <div class="emoji-option" onclick="selectEmoji('🔥')">🔥</div>
+                    <div class="emoji-option" onclick="selectEmoji('🎮')">🎮</div>
+                    <div class="emoji-option" onclick="selectEmoji('💎')">💎</div>
+                    <div class="emoji-option" onclick="selectEmoji('⚡')">⚡</div>
+                    <div class="emoji-option" onclick="selectEmoji('👑')">👑</div>
+                </div>
+                
+                <label style="margin-top: 20px; display: block;">Кастомные значки:</label>
+                <div class="badges-grid">
+                    <div class="badge-option" onclick="selectBadge('pistol')">🔫 Пистолет</div>
+                    <div class="badge-option" onclick="selectBadge('666')">666</div>
+                    <div class="badge-option" onclick="selectBadge('888')">888</div>
+                </div>
+            </div>
+            
+            <button onclick="saveProfile()" style="margin-top: 20px;">Сохранить изменения</button>
+        </div>
+    </div>
+
+    <!-- Premium Modal -->
+    <div id="premiumModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('premiumModal')">×</button>
+            <h2 style="background: linear-gradient(45deg, #ffd700, #ff9500); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Qwicky Premium</h2>
+            
+            <p style="text-align: center; color: #888;">Выберите период подписки:</p>
+            
+            <div class="premium-options">
+                <div class="premium-option" onclick="selectPremium('1 месяц')">
+                    <div>
+                        <div style="font-weight: bold;">1 месяц</div>
+                        <div style="font-size: 12px; color: #888;">Самый популярный вариант</div>
+                    </div>
+                    <div class="price">69₽</div>
+                </div>
+                
+                <div class="premium-option" onclick="selectPremium('3 месяца')">
+                    <div>
+                        <div style="font-weight: bold;">3 месяца</div>
+                        <div style="font-size: 12px; color: #888;">Экономия 10%</div>
+                    </div>
+                    <div class="price">199₽</div>
+                </div>
+                
+                <div class="premium-option" onclick="selectPremium('6 месяцев')">
+                    <div>
+                        <div style="font-weight: bold;">6 месяцев</div>
+                        <div style="font-size: 12px; color: #888;">Экономия 20%</div>
+                    </div>
+                    <div class="price">399₽</div>
+                </div>
+                
+                <div class="premium-option" onclick="selectPremium('9 месяцев')">
+                    <div>
+                        <div style="font-weight: bold;">9 месяцев</div>
+                        <div style="font-size: 12px; color: #888;">Экономия 25%</div>
+                    </div>
+                    <div class="price">599₽</div>
+                </div>
+                
+                <div class="premium-option" onclick="selectPremium('12 месяцев')">
+                    <div>
+                        <div style="font-weight: bold;">12 месяцев</div>
+                        <div style="font-size: 12px; color: #888;">Максимальная экономия</div>
+                    </div>
+                    <div class="price">799₽</div>
+                </div>
+            </div>
+            
+            <div style="background: rgba(255, 215, 0, 0.1); padding: 15px; border-radius: 12px; margin: 20px 0;">
+                <div style="font-weight: bold; color: #ffd700;">Что дает Premium:</div>
+                <ul style="color: #888; font-size: 14px; margin: 10px 0 0 0; padding-left: 20px;">
+                    <li>Выбрать цвет профиля</li>
+                    <li>Смайлик рядом с ником</li>
+                    <li>Кастомные значки (Пистолет, 666, 888)</li>
+                    <li>Статусы с фото/видео</li>
+                    <li>Скрытие времени последнего визита</li>
+                    <li>Приоритет в чатах</li>
+                </ul>
+            </div>
+            
+            <button onclick="buyPremium()" class="premium" style="margin-top: 10px;">Купить Premium</button>
+        </div>
+    </div>
+
+    <!-- Add Account Modal -->
+    <div id="addAccountModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('addAccountModal')">×</button>
+            <h2>Добавить аккаунт</h2>
+            
+            <label>Выберите страну:</label>
+            <select id="countrySelect">
+                <option value="+7">🇷🇺 Россия (+7)</option>
+                <option value="+375">🇧🇾 Беларусь (+375)</option>
+                <option value="+380">🇺🇦 Украина (+380)</option>
+                <option value="+1">🇺🇸 США (+1)</option>
+                <option value="+44">🇬🇧 Великобритания (+44)</option>
+                <option value="+49">🇩🇪 Германия (+49)</option>
+                <option value="+33">🇫🇷 Франция (+33)</option>
+                <option value="+81">🇯🇵 Япония (+81)</option>
+                <option value="+86">🇨🇳 Китай (+86)</option>
+                <option value="+91">🇮🇳 Индия (+91)</option>
+                <option value="+888">🌐 Анонимный номер (+888)</option>
+            </select>
+            
+            <div style="margin: 20px 0;">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="generatedNumber" readonly placeholder="Номер будет сгенерирован" style="flex: 1;">
+                    <button onclick="generateNewNumber()" style="width: auto; padding: 10px 15px;">🎲</button>
+                </div>
+            </div>
+            
+            <p style="text-align: center; color: #888; font-size: 12px;">
+                *Номер генерируется автоматически и не может быть изменен
+            </p>
+            
+            <button onclick="requestCode()" style="margin-top: 20px;">Получить код</button>
+            
+            <div id="codeSection" style="display: none; margin-top: 20px;">
+                <label>Введите 6-значный код:</label>
+                <input type="text" id="verificationCode" placeholder="000000" maxlength="6">
+                <div style="text-align: center; margin: 10px 0;">
+                    <small style="color: #888;">Код отправлен администратору @1rxlzq</small>
+                </div>
+                <p style="text-align: center; font-size: 12px; color: #ff9500;">
+                    ⚠️ Это не бесплатно. Пиши 
+                    <a href="#" onclick="openChatWithAdmin()" style="color: #3390ec; text-decoration: none;">@1rxlzq</a>
+                    для обсуждения условий
+                </p>
+                <button onclick="verifyCode()" style="margin-top: 10px;">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacyModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('privacyModal')">×</button>
+            <h2>Конфиденциальность</h2>
+            
+            <div style="margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <div style="font-weight: bold;">Скрыть аватарку</div>
+                        <div style="font-size: 12px; color: #888;">Никто не увидит вашу аватарку</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="hideAvatar">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <div>
+                        <div style="font-weight: bold;">Скрыть время последнего визита</div>
+                        <div style="font-size: 12px; color: #888;">Будет отображаться "Не в сети"</div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="hideLastSeen">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <button onclick="savePrivacySettings()">Сохранить настройки</button>
+        </div>
+    </div>
+
+    <!-- Status Modal -->
+    <div id="statusModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal('statusModal')">×</button>
+            <h2>Добавить статус</h2>
+            
+            <div style="text-align: center; margin: 20px 0;">
+                <div style="width: 100px; height: 100px; background: var(--surface); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; cursor: pointer;" onclick="document.getElementById('statusFileInput').click()">
+                    +
+                </div>
+                <input type="file" id="statusFileInput" accept="image/*,video/*" style="display: none;">
+                <div style="color: #888; font-size: 14px;">Выберите фото или видео</div>
+            </div>
+            
+            <button onclick="uploadStatus()">Опубликовать статус</button>
+        </div>
+    </div>
+
+    <!-- Call Screen -->
+    <div id="callScreen" class="call-screen" style="display: none;">
+        <div class="caller-info">
+            <img id="callerAvatar" class="caller-avatar" src="">
+            <h2 id="callerName">Имя Фамилия</h2>
+            <div id="callStatus" style="color: #888;">Вызов...</div>
+        </div>
+        
+        <div class="call-controls">
+            <button class="call-btn call-accept" onclick="acceptCall()">✓</button>
+            <button class="call-btn call-decline" onclick="declineCall()">✕</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="admin-panel" style="display: none;">
+        <h1 style="text-align: center; margin-bottom: 30px;">Админ панель</h1>
+        
+        <div class="admin-section">
+            <h3>Выдать Premium</h3>
+            <input type="text" id="adminUsername" placeholder="@username пользователя">
+            <select id="premiumMonths" style="margin: 10px 0;">
+                <option value="1">1 месяц</option>
+                <option value="3">3 месяца</option>
+                <option value="6">6 месяцев</option>
+                <option value="9">9 месяцев</option>
+                <option value="12">12 месяцев</option>
+            </select>
+            <button onclick="findUserForPremium()">Найти пользователя</button>
+            
+            <div id="userPreview" style="display: none; margin-top: 20px;">
+                <div class="admin-user-card">
+                    <img id="previewAvatar" class="user-avatar" src="">
+                    <div style="flex: 1; margin-left: 15px;">
+                        <div id="previewName" style="font-weight: bold;"></div>
+                        <div id="previewUsername" style="color: #888;"></div>
+                    </div>
+                </div>
+                <p style="text-align: center; margin: 15px 0;" id="premiumConfirmation"></p>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="grantPremium()" style="flex: 1;">Да, выдать</button>
+                    <button onclick="cancelGrant()" style="flex: 1; background: var(--surface);">Отмена</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-section">
+            <h3>Выдать галочку</h3>
+            <input type="text" id="verifyUsername" placeholder="@username пользователя">
+            <button onclick="findUserForVerification()">Найти пользователя</button>
+            
+            <div id="verifyPreview" style="display: none; margin-top: 20px;">
+                <div class="admin-user-card">
+                    <img id="verifyPreviewAvatar" class="user-avatar" src="">
+                    <div style="flex: 1; margin-left: 15px;">
+                        <div id="verifyPreviewName" style="font-weight: bold;"></div>
+                        <div id="verifyPreviewUsername" style="color: #888;"></div>
+                    </div>
+                </div>
+                <p style="text-align: center; margin: 15px 0;">Выдать этому пользователю галочку?</p>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="grantVerification()" style="flex: 1;">Да, выдать</button>
+                    <button onclick="cancelVerification()" style="flex: 1; background: var(--surface);">Отмена</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-section">
+            <h3>Коды подтверждения</h3>
+            <div id="pendingCodes">
+                <!-- Pending codes will appear here -->
+            </div>
+        </div>
+        
+        <button onclick="closeAdminPanel()" style="position: fixed; bottom: 20px; left: 20px; right: 20px;">Закрыть админ панель</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+    import { getDatabase, ref, set, get, child, onValue, push, serverTimestamp, query, orderByChild, equalTo, update, remove } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+    // Firebase Configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyD6Anms8Bb_TYM2LQq7KYr29o0_WhdT1rc",
+        authDomain: "qwickygram.firebaseapp.com",
+        databaseURL: "https://qwickygram-default-rtdb.firebaseio.com",
+        projectId: "qwickygram",
+        storageBucket: "qwickygram.firebasestorage.app",
+        messagingSenderId: "845198175020",
+        appId: "1:845198175020:web:0704962408fe2d43831a89",
+        measurementId: "G-WT5Z0VYWEK"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Global Variables
+    let myUser = null;
+    let currentChatPartner = null;
+    let avatarBase64 = "https://cdn-icons-png.flaticon.com/512/847/847969.png";
+    let messagesUnsubscribe = null;
+    let selectedPremiumOption = null;
+    let selectedColor = '#3390ec';
+    let selectedEmoji = '';
+    let selectedBadge = '';
+    let menuClickCount = 0;
+    let menuClickTimeout = null;
+
+    // Auto-login from localStorage
+    window.onload = () => {
+        const stored = localStorage.getItem('qwicky_user');
+        if(stored) {
+            myUser = JSON.parse(stored);
+            updateMenuInfo();
+            showScreen('screen-main');
+            updateOnlineStatus();
+            setInterval(updateOnlineStatus, 30000); // Update every 30 seconds
+        }
+        
+        // Add triple dot click listener for secret admin panel
+        document.getElementById('menuBtn').addEventListener('click', (e) => {
+            menuClickCount++;
+            
+            if (menuClickTimeout) {
+                clearTimeout(menuClickTimeout);
+            }
+            
+            menuClickTimeout = setTimeout(() => {
+                if (menuClickCount === 5) {
+                    showAdminPanel();
+                }
+                menuClickCount = 0;
+            }, 1000);
+        });
+    };
+
+    // Update online status
+    async function updateOnlineStatus() {
+        if (!myUser) return;
+        
+        const userRef = ref(db, 'users/' + myUser.id);
+        await update(userRef, {
+            lastSeen: Date.now(),
+            isOnline: true
+        });
+        
+        // Set offline when user closes tab
+        window.addEventListener('beforeunload', async () => {
+            await update(userRef, {
+                isOnline: false,
+                lastSeen: Date.now()
+            });
+        });
+    }
+
+    // Screen Navigation
+    window.showScreen = (id) => {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        
+        if(id === 'screen-main') {
+            document.getElementById('searchInput').value = '';
+            loadChats();
+        }
+    };
+
+    // Menu Functions
+    window.openMenu = () => {
+        document.getElementById('menuOverlay').classList.add('active');
+        updateMenuInfo();
+    };
+
+    window.closeMenu = (e) => {
+        if(e.target.id === 'menuOverlay') {
+            document.getElementById('menuOverlay').classList.remove('active');
+        }
+    };
+
+    function updateMenuInfo() {
+        if(!myUser) return;
+        
+        document.getElementById('menuAvatar').src = myUser.avatar || avatarBase64;
+        document.getElementById('menuName').textContent = `${myUser.firstName} ${myUser.lastName || ''}`;
+        document.getElementById('menuUsername').textContent = myUser.username;
+        
+        if(myUser.isPremium) {
+            document.getElementById('premiumBadge').style.display = 'inline-block';
+        }
+        
+        if(myUser.isVerified) {
+            document.getElementById('verifiedBadge').style.display = 'block';
+        }
+    }
+
+    // Profile Modal
+    window.openProfile = () => {
+        document.getElementById('menuOverlay').classList.remove('active');
+        document.getElementById('profileModal').style.display = 'flex';
+        
+        document.getElementById('profileAvatarPreview').src = myUser.avatar || avatarBase64;
+        document.getElementById('editFirstName').value = myUser.firstName || '';
+        document.getElementById('editLastName').value = myUser.lastName || '';
+        document.getElementById('editUsername').value = myUser.username || '';
+        
+        if(myUser.isPremium) {
+            document.getElementById('premiumFeatures').style.display = 'block';
+            selectedColor = myUser.profileColor || '#3390ec';
+            selectedEmoji = myUser.profileEmoji || '';
+            selectedBadge = myUser.profileBadge || '';
+        }
+    };
+
+    window.checkEditUsername = async () => {
+        const val = document.getElementById('editUsername').value;
+        const err = document.getElementById('editUsernameError');
+        
+        if(!val.startsWith('@')) {
+            document.getElementById('editUsername').value = '@' + val.replace(/@/g, '');
+        }
+        
+        if(val.length < 6) {
+            err.textContent = "Минимум 5 букв после @";
+            return;
+        }
+        
+        const usernameClean = val.toLowerCase();
+        if(usernameClean === myUser.username.toLowerCase()) {
+            err.textContent = "";
+            return;
+        }
+        
+        const snapshot = await get(child(ref(db), `usernames/${usernameClean.replace('@','')}`));
+        if(snapshot.exists()) {
+            err.textContent = "Этот username уже занят!";
+        } else {
+            err.textContent = "";
+        }
+    };
+
+    window.selectColor = (color) => {
+        selectedColor = color;
+        document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+        event.target.classList.add('selected');
+    };
+
+    window.selectEmoji = (emoji) => {
+        selectedEmoji = emoji;
+        document.querySelectorAll('.emoji-option').forEach(opt => opt.classList.remove('selected'));
+        event.target.classList.add('selected');
+    };
+
+    window.selectBadge = (badge) => {
+        selectedBadge = badge;
+        document.querySelectorAll('.badge-option').forEach(opt => opt.classList.remove('selected'));
+        event.target.classList.add('selected');
+    };
+
+    window.saveProfile = async () => {
+        const firstName = document.getElementById('editFirstName').value;
+        const lastName = document.getElementById('editLastName').value;
+        const username = document.getElementById('editUsername').value;
+        
+        if(!firstName || !username) {
+            alert("Заполните обязательные поля!");
+            return;
+        }
+        
+        const userRef = ref(db, 'users/' + myUser.id);
+        const updates = {
+            firstName,
+            lastName,
+            username: username.toLowerCase()
+        };
+        
+        if(myUser.isPremium) {
+            updates.profileColor = selectedColor;
+            updates.profileEmoji = selectedEmoji;
+            updates.profileBadge = selectedBadge;
+        }
+        
+        // If username changed, update username mapping
+        if(username.toLowerCase() !== myUser.username) {
+            // Remove old username
+            await remove(ref(db, 'usernames/' + myUser.username.replace('@', '')));
+            // Add new username
+            await set(ref(db, 'usernames/' + username.toLowerCase().replace('@', '')), myUser.id);
+        }
+        
+        try {
+            await update(userRef, updates);
+            myUser = {...myUser, ...updates};
+            localStorage.setItem('qwicky_user', JSON.stringify(myUser));
+            
+            alert("Профиль успешно обновлен!");
+            closeModal('profileModal');
+            updateMenuInfo();
+        } catch (e) {
+            console.error(e);
+            alert("Ошибка при обновлении профиля");
+        }
+    };
+
+    // Premium Modal
+    window.openPremiumModal = () => {
+        document.getElementById('menuOverlay').classList.remove('active');
+        document.getElementById('premiumModal').style.display = 'flex';
+        selectedPremiumOption = null;
+    };
+
+    window.selectPremium = (option) => {
+        selectedPremiumOption = option;
+        document.querySelectorAll('.premium-option').forEach(opt => opt.classList.remove('selected'));
+        event.target.closest('.premium-option').classList.add('selected');
+    };
+
+    window.buyPremium = () => {
+        if(!selectedPremiumOption) {
+            alert("Выберите период подписки!");
+            return;
+        }
+        
+        closeModal('premiumModal');
+        // Open chat with admin for payment discussion
+        const adminUser = {
+            id: 'admin_1rxlzq',
+            firstName: 'Администратор',
+            username: '@1rxlzq',
+            avatar: 'https://cdn-icons-png.flaticon.com/512/4333/4333609.png'
+        };
+        openChat(adminUser);
+        
+        // Send auto-message about premium
+        setTimeout(() => {
+            const input = document.getElementById('msgInput');
+            input.value = `Здравствуйте! Хочу купить Qwicky Premium на ${selectedPremiumOption}.`;
+            sendMessage();
+        }, 500);
+    };
+
+    // Add Account Modal
+    window.openAddAccount = () => {
+        document.getElementById('menuOverlay').classList.remove('active');
+        document.getElementById('addAccountModal').style.display = 'flex';
+        generateNewNumber();
+    };
+
+    window.generateNewNumber = () => {
+        const countryCode = document.getElementById('countrySelect').value;
+        let number = '';
+        
+        // Generate unique 10-digit number (excluding country code)
+        for(let i = 0; i < 10; i++) {
+            number += Math.floor(Math.random() * 10);
+        }
+        
+        // For anonymous numbers, generate different format
+        if(countryCode === '+888') {
+            number = '888' + Math.floor(1000000 + Math.random() * 9000000);
+        }
+        
+        document.getElementById('generatedNumber').value = countryCode + number;
+    };
+
+    window.requestCode = async () => {
+        const phoneNumber = document.getElementById('generatedNumber').value;
+        
+        if(!phoneNumber) {
+            alert("Сначала сгенерируйте номер!");
+            return;
+        }
+        
+        // Check if number already exists
+        const usersSnapshot = await get(ref(db, 'users'));
+        let numberExists = false;
+        
+        usersSnapshot.forEach(child => {
+            if(child.val().phone === phoneNumber) {
+                numberExists = true;
+            }
+        });
+        
+        if(numberExists) {
+            alert("Этот номер уже используется! Пожалуйста, сгенерируйте новый.");
+            generateNewNumber();
+            return;
+        }
+        
+        // Generate 6-digit code
+        const code = Math.floor(100000 + Math.random() * 900000);
+        
+        // Save pending code to admin panel
+        await push(ref(db, 'pendingCodes'), {
+            phone: phoneNumber,
+            code: code,
+            requestedBy: myUser.username,
+            requestedAt: Date.now(),
+            status: 'pending'
+        });
+        
+        document.getElementById('codeSection').style.display = 'block';
+        alert(`Код ${code} отправлен администратору. Свяжитесь с @1rxlzq для получения кода.`);
+    };
+
+    window.openChatWithAdmin = () => {
+        closeModal('addAccountModal');
+        const adminUser = {
+            id: 'admin_1rxlzq',
+            firstName: 'Администратор',
+            username: '@1rxlzq',
+            avatar: 'https://cdn-icons-png.flaticon.com/512/4333/4333609.png'
+        };
+        openChat(adminUser);
+    };
+
+    window.verifyCode = async () => {
+        const code = document.getElementById('verificationCode').value;
+        
+        if(!code || code.length !== 6) {
+            alert("Введите правильный 6-значный код!");
+            return;
+        }
+        
+        // In real app, verify against Firebase
+        // For demo, just show success
+        alert("Аккаунт успешно создан! Теперь вы можете войти с нового номера.");
+        closeModal('addAccountModal');
+    };
+
+    // Privacy Modal
+    window.openPrivacy = () => {
+        document.getElementById('menuOverlay').classList.remove('active');
+        document.getElementById('privacyModal').style.display = 'flex';
+        
+        document.getElementById('hideAvatar').checked = myUser.hideAvatar || false;
+        document.getElementById('hideLastSeen').checked = myUser.hideLastSeen || false;
+    };
+
+    window.savePrivacySettings = async () => {
+        const userRef = ref(db, 'users/' + myUser.id);
+        const updates = {
+            hideAvatar: document.getElementById('hideAvatar').checked,
+            hideLastSeen: document.getElementById('hideLastSeen').checked
+        };
+        
+        try {
+            await update(userRef, updates);
+            myUser = {...myUser, ...updates};
+            localStorage.setItem('qwicky_user', JSON.stringify(myUser));
+            
+            alert("Настройки приватности сохранены!");
+            closeModal('privacyModal');
+        } catch (e) {
+            console.error(e);
+            alert("Ошибка при сохранении настроек");
+        }
+    };
+
+    // Status Modal
+    window.openStatusModal = () => {
+        document.getElementById('statusModal').style.display = 'flex';
+    };
+
+    window.uploadStatus = () => {
+        const fileInput = document.getElementById('statusFileInput');
+        
+        if(!fileInput.files[0]) {
+            alert("Выберите фото или видео для статуса!");
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+            const userRef = ref(db, 'users/' + myUser.id);
+            await update(userRef, {
+                status: e.target.result,
+                statusType: fileInput.files[0].type.startsWith('video') ? 'video' : 'image',
+                statusTimestamp: Date.now()
+            });
+            
+            alert("Статус опубликован!");
+            closeModal('statusModal');
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    };
+
+    // Chat Functions
+    async function loadChats() {
+        const list = document.getElementById('usersList');
+        list.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Загрузка чатов...</p>';
+        
+        // Load users with recent messages
+        const chatsSnapshot = await get(ref(db, 'chats'));
+        const usersSnapshot = await get(ref(db, 'users'));
+        
+        if(!usersSnapshot.exists()) return;
+        
+        list.innerHTML = '';
+        
+        // Collect all chat partners
+        const chatPartners = new Map();
+        
+        if(chatsSnapshot.exists()) {
+            chatsSnapshot.forEach(chatSnap => {
+                const chatId = chatSnap.key;
+                const [user1, user2] = chatId.split('_');
+                
+                if(user1 === myUser.id && user2) chatPartners.set(user2, true);
+                if(user2 === myUser.id && user1) chatPartners.set(user1, true);
+            });
+        }
+        
+        // Display chat partners
+        chatPartners.forEach((_, partnerId) => {
+            usersSnapshot.forEach(childSnap => {
+                const u = childSnap.val();
+                if(u.id === partnerId && u.id !== myUser.id) {
+                    addUserToList(u);
+                }
+            });
+        });
+    }
+
+    function addUserToList(user) {
+        const list = document.getElementById('usersList');
+        const el = document.createElement('div');
+        el.className = 'user-item';
+        el.onclick = () => openChat(user);
+        el.innerHTML = `
+            <img src="${user.avatar || avatarBase64}" class="user-avatar ${user.isPremium ? 'premium' : ''}">
+            <div class="user-info">
+                <div>
+                    ${user.firstName} ${user.lastName || ''}
+                    ${user.isPremium ? '👑' : ''}
+                    ${user.isVerified ? '<span style="color: #3390ec;">✓</span>' : ''}
+                </div>
+                <span>${user.username}</span>
+                <div class="last-message">Последнее сообщение...</div>
+            </div>
+            <div class="message-time">12:00</div>
+        `;
+        list.appendChild(el);
+    }
+
+    window.searchUsers = async () => {
+        const queryText = document.getElementById('searchInput').value.toLowerCase().trim();
+        const list = document.getElementById('usersList');
+        
+        if(queryText.length < 2) {
+            loadChats();
+            return;
+        }
+        
+        list.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Поиск...</p>';
+        
+        const snapshot = await get(ref(db, 'users'));
+        if(snapshot.exists()) {
+            list.innerHTML = '';
+            snapshot.forEach(childSnap => {
+                const u = childSnap.val();
+                if(u.id === myUser.id) return;
+                
+                if(u.username.includes(queryText) || 
+                   u.firstName.toLowerCase().includes(queryText) ||
+                   (u.lastName && u.lastName.toLowerCase().includes(queryText))) {
+                    addUserToList(u);
+                }
+            });
+            
+            if(list.children.length === 0) {
+                list.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">Ничего не найдено</p>';
+            }
+        }
+    };
+
+    window.openChat = (partner) => {
+        currentChatPartner = partner;
+        
+        document.getElementById('chatHeaderName').textContent = partner.firstName;
+        document.getElementById('chatHeaderAvatar').src = partner.avatar || avatarBase64;
+        document.getElementById('chatHeaderStatus').textContent = getStatusText(partner);
+        document.getElementById('chatMessages').innerHTML = '<div style="text-align:center; padding:20px; color:#666;">Загрузка сообщений...</div>';
+        
+        showScreen('screen-chat');
+
+        const ids = [myUser.id, partner.id].sort();
+        const chatId = ids[0] + "_" + ids[1];
+
+        const chatRef = ref(db, 'chats/' + chatId);
+        
+        if(messagesUnsubscribe) messagesUnsubscribe();
+
+        messagesUnsubscribe = onValue(chatRef, (snapshot) => {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = "";
+            
+            if(snapshot.exists()) {
+                const msgs = snapshot.val();
+                Object.keys(msgs).sort((a,b) => msgs[a].timestamp - msgs[b].timestamp)
+                    .forEach(key => {
+                        const msg = msgs[key];
+                        const div = document.createElement('div');
+                        const isMe = msg.senderId === myUser.id;
+                        div.className = `message ${isMe ? 'my' : 'other'}`;
+                        div.textContent = msg.text;
+                        
+                        const time = new Date(msg.timestamp || Date.now());
+                        const timeStr = time.getHours().toString().padStart(2, '0') + ':' + 
+                                       time.getMinutes().toString().padStart(2, '0');
+                        
+                        const timeDiv = document.createElement('div');
+                        timeDiv.className = 'message-time-small';
+                        timeDiv.textContent = timeStr;
+                        div.appendChild(timeDiv);
+                        
+                        container.appendChild(div);
+                    });
+                container.scrollTop = container.scrollHeight;
+            } else {
+                container.innerHTML = '<div style="text-align:center; padding:20px; color:#666;">Начните общение!</div>';
+            }
+        });
+    };
+
+    function getStatusText(user) {
+        if(user.hideLastSeen) return "Не в сети";
+        if(user.isOnline) return "В сети";
+        if(user.lastSeen) {
+            const lastSeen = new Date(user.lastSeen);
+            const now = new Date();
+            const diff = now - lastSeen;
+            
+            if(diff < 60000) return "Был(а) только что";
+            if(diff < 3600000) return `Был(а) ${Math.floor(diff/60000)} мин назад`;
+            if(diff < 86400000) return `Был(а) ${Math.floor(diff/3600000)} ч назад`;
+            return `Был(а) ${Math.floor(diff/86400000)} дн назад`;
+        }
+        return "Не в сети";
+    }
+
+    window.sendMessage = async () => {
+        const input = document.getElementById('msgInput');
+        const text = input.value.trim();
+        if(!text || !currentChatPartner) return;
+
+        const ids = [myUser.id, currentChatPartner.id].sort();
+        const chatId = ids[0] + "_" + ids[1];
+
+        try {
+            await push(ref(db, 'chats/' + chatId), {
+                senderId: myUser.id,
+                text: text,
+                timestamp: Date.now()
+            });
+            
+            input.value = "";
+        } catch (e) {
+            console.error(e);
+            alert("Ошибка при отправке сообщения");
+        }
+    };
+
+    // Call Functions
+    window.startCall = () => {
+        if(!currentChatPartner) return;
+        
+        document.getElementById('callerAvatar').src = currentChatPartner.avatar || avatarBase64;
+        document.getElementById('callerName').textContent = currentChatPartner.firstName;
+        document.getElementById('callStatus').textContent = "Вызов...";
+        document.getElementById('callScreen').style.display = 'flex';
+    };
+
+    window.acceptCall = () => {
+        document.getElementById('callStatus').textContent = "Идет разговор...";
+        // In real app, implement WebRTC here
+        setTimeout(() => {
+            document.getElementById('callScreen').style.display = 'none';
+            alert("Звонок завершен");
+        }, 3000);
+    };
+
+    window.declineCall = () => {
+        document.getElementById('callScreen').style.display = 'none';
+    };
+
+    // Attachment Function
+    window.attachFile = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*,video/*';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const ids = [myUser.id, currentChatPartner.id].sort();
+                const chatId = ids[0] + "_" + ids[1];
+                
+                await push(ref(db, 'chats/' + chatId), {
+                    senderId: myUser.id,
+                    text: '[Фото]',
+                    attachment: e.target.result,
+                    attachmentType: file.type,
+                    timestamp: Date.now()
+                });
+                
+                alert("Файл отправлен!");
+            };
+            reader.readAsDataURL(file);
+        };
+        input.click();
+    };
+
+    // Admin Panel Functions (Secret)
+    window.showAdminPanel = () => {
+        const key = prompt("Введите секретный ключ:");
+        if(key !== "6545hdh77") {
+            alert("Неверный ключ!");
+            return;
+        }
+        
+        document.getElementById('adminPanel').style.display = 'block';
+        loadPendingCodes();
+    };
+
+    async function loadPendingCodes() {
+        const codesRef = ref(db, 'pendingCodes');
+        onValue(codesRef, (snapshot) => {
+            const container = document.getElementById('pendingCodes');
+            container.innerHTML = '<h4>Ожидающие коды:</h4>';
+            
+            if(snapshot.exists()) {
+                snapshot.forEach(childSnap => {
+                    const codeData = childSnap.val();
+                    if(codeData.status === 'pending') {
+                        const div = document.createElement('div');
+                        div.className = 'admin-user-card';
+                        div.innerHTML = `
+                            <div style="flex: 1;">
+                                <div style="font-weight: bold;">${codeData.phone}</div>
+                                <div style="color: #888;">Код: ${codeData.code}</div>
+                                <div style="font-size: 12px; color: #666;">Запросил: ${codeData.requestedBy}</div>
+                                <button onclick="approveCode('${childSnap.key}')" style="margin-top: 5px; padding: 5px 10px;">Одобрить</button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    }
+                });
+            }
+        });
+    }
+
+    window.approveCode = async (codeId) => {
+        await update(ref(db, 'pendingCodes/' + codeId), {
+            status: 'approved',
+            approvedAt: Date.now()
+        });
+        alert("Код одобрен!");
+    };
+
+    window.findUserForPremium = async () => {
+        const username = document.getElementById('adminUsername').value.toLowerCase();
+        if(!username.startsWith('@')) {
+            alert("Введите username начиная с @");
+            return;
+        }
+        
+        const snapshot = await get(child(ref(db), `usernames/${username.replace('@','')}`));
+        if(!snapshot.exists()) {
+            alert("Пользователь не найден!");
+            return;
+        }
+        
+        const userId = snapshot.val();
+        const userSnapshot = await get(ref(db, 'users/' + userId));
+        const user = userSnapshot.val();
+        
+        document.getElementById('previewAvatar').src = user.avatar || avatarBase64;
+        document.getElementById('previewName').textContent = `${user.firstName} ${user.lastName || ''}`;
+        document.getElementById('previewUsername').textContent = user.username;
+        
+        const months = document.getElementById('premiumMonths').value;
+        document.getElementById('premiumConfirmation').textContent = 
+            `Выдать этому пользователю Premium на ${months} месяцев?`;
+        
+        document.getElementById('userPreview').style.display = 'block';
+    };
+
+    window.grantPremium = async () => {
+        const username = document.getElementById('adminUsername').value.toLowerCase();
+        const months = document.getElementById('premiumMonths').value;
+        
+        const snapshot = await get(child(ref(db), `usernames/${username.replace('@','')}`));
+        const userId = snapshot.val();
+        
+        const expiryDate = new Date();
+        expiryDate.setMonth(expiryDate.getMonth() + parseInt(months));
+        
+        await update(ref(db, 'users/' + userId), {
+            isPremium: true,
+            premiumExpiry: expiryDate.getTime()
+        });
+        
+        alert(`Premium выдан на ${months} месяцев!`);
+        document.getElementById('userPreview').style.display = 'none';
+        document.getElementById('adminUsername').value = '';
+    };
+
+    window.findUserForVerification = async () => {
+        const username = document.getElementById('verifyUsername').value.toLowerCase();
+        if(!username.startsWith('@')) {
+            alert("Введите username начиная с @");
+            return;
+        }
+        
+        const snapshot = await get(child(ref(db), `usernames/${username.replace('@','')}`));
+        if(!snapshot.exists()) {
+            alert("Пользователь не найден!");
+            return;
+        }
+        
+        const userId = snapshot.val();
+        const userSnapshot = await get(ref(db, 'users/' + userId));
+        const user = userSnapshot.val();
+        
+        document.getElementById('verifyPreviewAvatar').src = user.avatar || avatarBase64;
+        document.getElementById('verifyPreviewName').textContent = `${user.firstName} ${user.lastName || ''}`;
+        document.getElementById('verifyPreviewUsername').textContent = user.username;
+        document.getElementById('verifyPreview').style.display = 'block';
+    };
+
+    window.grantVerification = async () => {
+        const username = document.getElementById('verifyUsername').value.toLowerCase();
+        
+        const snapshot = await get(child(ref(db), `usernames/${username.replace('@','')}`));
+        const userId = snapshot.val();
+        
+        await update(ref(db, 'users/' + userId), {
+            isVerified: true
+        });
+        
+        alert("Галочка выдана!");
+        document.getElementById('verifyPreview').style.display = 'none';
+        document.getElementById('verifyUsername').value = '';
+    };
+
+    window.cancelGrant = () => {
+        document.getElementById('userPreview').style.display = 'none';
+    };
+
+    window.cancelVerification = () => {
+        document.getElementById('verifyPreview').style.display = 'none';
+    };
+
+    window.closeAdminPanel = () => {
+        document.getElementById('adminPanel').style.display = 'none';
+    };
+
+    // Utility Functions
+    window.closeModal = (modalId) => {
+        document.getElementById(modalId).style.display = 'none';
+    };
+
+    // Add switch styles
+    const style = document.createElement('style');
+    style.textContent = `
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>
